@@ -40,6 +40,17 @@
 	<string>Vorssaint</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>Ilot Island</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>ilot</string>
+			</array>
+		</dict>
+	</array>
 	<key>CFBundleShortVersionString</key>
 	<string>3.4.5</string>
 	<key>CFBundleSupportedPlatforms</key>
