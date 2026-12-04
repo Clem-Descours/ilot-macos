@@ -12,6 +12,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
     var configuredFeatureKeys: Set<String> = []
     private var statusController: StatusItemController!
     private let popover = NSPopover()
+    private var calendarLink = IslandCalendarLink()
     private var popoverDismissMonitor: Any?
     private var popoverLocalDismissMonitor: Any?
     private var popoverKeyboardMonitor: Any?
@@ -178,6 +179,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
         // One binding per feature: only available features are touched, so a
         // feature switched off in the hub never even instantiates here.
         FeatureRuntime.shared.syncAtLaunch()
+        if calendarLink.finishLaunching() { openLinkedCalendar() }
         if AppFeature.monitorPower.isAvailable, PowerSampler.hasInternalBattery {
             MaxCapacityProbe.shared.refreshIfStale()
         }
@@ -282,6 +284,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
     /// it also covers the places that never set one of their own.
     private static func boundAccessibilityWaits() {
         AXUIElementSetMessagingTimeout(AXUIElementCreateSystemWide(), 0.35)
+    }
+
+    func application(_ application: NSApplication, open urls: [URL]) {
+        if calendarLink.receive(urls) { openLinkedCalendar() }
+    }
+
+    private func openLinkedCalendar() {
+        guard NotchSupport.isEnabled() else { return }
+        let island = NotchService.shared
+        guard island.acceptsUserInteraction, island.captureControls == nil else { return }
+        island.select(.calendar)
     }
 
     // MARK: - Startup that did not finish
